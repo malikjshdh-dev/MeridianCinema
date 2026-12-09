@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Meridian Bekasi</title>
+<meta name="claude:search" content="Meridian Bekasi is an Indonesian cinema ticket app demo in the style of M-TIX. Pick a movie, a Bekasi mall cinema such as Summarecon or Mega Bekasi, and a showtime, choose a seat on the dark seat map, then look around the 3D hall from that seat in a swipeable 360 degree view. Prices are in rupiah.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--mint:#7CDBA1;--sec:#8E8E93;--dim:#5A5A5E}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:#0B0B0C;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#fff}
+#stage{position:absolute;left:50%;top:50%;width:402px;height:874px;transform-origin:0 0;background:#0B0B0C;overflow:hidden}
+#cv{position:absolute;inset:0;opacity:.004;transition:opacity .3s ease-in-out;touch-action:none}#cv.on{opacity:1;transition-delay:.15s}
+#ss{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000 35%,#0A1E22 100%);background:none}
+#ss>*{pointer-events:auto}
+#map{position:absolute;inset:0;background:linear-gradient(#000 30%,#0A2126);transition:opacity .3s ease-in-out .15s}
+#map.tilt{opacity:0;pointer-events:none}
+#mapin{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .35s ease-in-out}
+#map.tilt #mapin{transform:perspective(600px) rotateX(25deg) scale(1.04)}
+.chrome{transition:opacity .35s}.fade{opacity:0;pointer-events:none!important}
+#lay{position:absolute;left:34px;top:232px;width:334px;height:26px;filter:drop-shadow(0 0 12px #9fe)}
+#lay div{height:100%;background:linear-gradient(#fff,#cfe8ee);clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);font-size:8px;letter-spacing:2px;color:#555;text-align:center;line-height:20px}
+#seats .c{position:absolute;width:15px;height:24px;display:grid;place-items:center;cursor:pointer}
+#seats i{width:12px;height:12px;border-radius:3px;background:#22282B;font:700 7px system-ui;font-style:normal;display:grid;place-items:center;color:#0B3B22}
+#seats .u{cursor:default}#seats .u i{background:#6b6b6b}
+#seats .s i{background:var(--mint);box-shadow:0 0 8px #7CDBA1aa;transform:scale(1.3)}
+.rl{position:absolute;font-size:7px;color:var(--dim);transform:translateY(-50%)}
+.hd{position:absolute;left:0;right:0;top:56px;height:90px}
+.hd .bk{position:absolute;left:22px;top:6px;font-size:30px;cursor:pointer}
+.hd h1{position:absolute;left:78px;top:2px;font-size:22px;font-weight:600;color:#ddd;white-space:nowrap;text-transform:uppercase;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.hd p{position:absolute;left:78px;top:34px;font-size:14px;color:#aaa}
+.hd .dt{position:absolute;right:20px;top:2px;text-align:right;color:#999;font-size:13px}.hd .dt b{display:block;font-size:20px;color:#fff;margin-top:3px}
+#leg{position:absolute;top:650px;width:100%;display:flex;justify-content:center;gap:18px;font-size:12px;color:var(--sec)}
+#leg b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+#bar{position:absolute;left:0;right:0;bottom:0;height:120px;background:#141416;border-radius:24px 24px 0 0;padding:20px 24px;display:flex;justify-content:space-between}
+#bar p{font-size:13px;color:var(--sec);margin-top:4px}#bar h2{font-size:22px;margin-top:4px}
+#go{width:140px;height:52px;border-radius:26px;border:0;background:#222224;color:var(--dim);font:600 16px system-ui;cursor:pointer}#go.on{background:var(--mint);color:#0B2A18}
+#ov{position:absolute;top:56px;left:20px;right:20px;height:40px;opacity:0;pointer-events:none!important;transition:opacity .25s}#ov.on{opacity:1;pointer-events:none!important}
+#ov>*{pointer-events:auto}
+.rb{position:absolute;top:0;width:36px;height:36px;border-radius:50%;background:#ffffff26;backdrop-filter:blur(14px);display:grid;place-items:center;cursor:pointer;font-size:16px}
+#pl{position:absolute;left:50%;top:0;transform:translateX(-50%);height:36px;padding:0 14px;border-radius:18px;background:#00000070;backdrop-filter:blur(14px);display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+#pl i{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+#hint{position:absolute;top:110px;width:100%;text-align:center;font-size:13px;color:#fffa;opacity:0;transition:opacity .6s;pointer-events:none!important}
+#sh{position:absolute;left:0;right:0;bottom:0;background:#121214ee;border-radius:28px 28px 0 0;padding:8px 20px 28px;transform:translateY(105%);transition:transform .25s ease-in}
+#sh.on{transform:none;transition:transform .5s cubic-bezier(.3,1.35,.5,1)}#sh.on.min{transform:translateY(215px)}
+.gr{width:44px;height:5px;border-radius:3px;background:#ffffff40;margin:0 auto 14px;cursor:pointer;padding:8px 0;background-clip:content-box;box-sizing:content-box}
+.ey{font-size:12px;font-weight:600;letter-spacing:2px;color:var(--mint)}
+#sh h1{font-size:28px;margin:6px 0}#sh p{font-size:15px;color:var(--sec)}
+.st{display:flex;gap:10px;margin-top:14px}.st div{flex:1;height:70px;background:#1C1C1E;border-radius:16px;text-align:center;padding-top:12px}
+.st b{display:block;font-size:22px;font-weight:600}.st span{font-size:12px;color:var(--sec)}
+.bt{display:flex;gap:12px;margin-top:14px}.bt button{height:54px;border-radius:27px;font:600 16px system-ui;cursor:pointer}
+#chg{width:140px;background:none;border:1px solid #3A3A3D;color:#fff}#bkn{flex:1;border:0;background:#F2F2F0;color:#000}
+/* lobby */
+#lobby{position:absolute;inset:0;overflow-y:auto;background:radial-gradient(circle at 80% 0,#12303a,#0B0B0C 55%);padding:60px 0 40px}
+#lobby::-webkit-scrollbar{display:none}
+.lh{padding:0 20px}.lh small{color:var(--mint);font-size:13px;font-weight:600}.lh h1{font-size:30px;margin-top:4px}
+.sec{margin:22px 20px 10px;font-size:16px;font-weight:600}
+.row{display:flex;gap:10px;overflow-x:auto;padding:0 20px;scroll-snap-type:x mandatory}.row::-webkit-scrollbar{display:none}
+.ch{flex:none;width:54px;height:66px;border-radius:16px;background:#161618;text-align:center;padding-top:10px;color:var(--sec);cursor:pointer;scroll-snap-align:start}
+.ch b{display:block;font-size:20px;margin-top:4px;color:#fff}.ch small{font-size:12px}.ch.on{background:#fff;color:#444}.ch.on b{color:#000}
+.mv{flex:none;width:132px;height:196px;border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;border:2px solid transparent;position:relative}
+.mv.on{border-color:var(--mint)}.mv span{position:absolute;top:10px;left:10px;font-size:11px;background:#000a;padding:2px 7px;border-radius:8px}
+.mv h3{font-size:16px;line-height:1.15}.mv p{font-size:11px;color:#ddd;margin-top:4px}
+.cc{margin:0 20px 12px;background:#141416;border-radius:20px;padding:16px}.cc h4{font-size:16px}.cc p{font-size:13px;color:var(--sec);margin:5px 0 12px}
+.tm{display:flex;flex-wrap:wrap;gap:8px}.tm button{background:#1F2326;border:1px solid #2c3236;color:#fff;border-radius:12px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
+.tm button:active{background:var(--mint);color:#0B2A18}
+</style></head><body>
+<div id="stage">
+<canvas id="cv" width="402" height="874" style="width:402px;height:874px"></canvas>
+<div id="ss" style="display:none">
+ <div id="map"><div id="mapin"><div id="lay"><div>AREA LAYAR</div></div><div id="seats"></div></div>
+  <div class="chrome" id="ch"><div class="hd"><div class="bk" onclick="closeSeats()">←</div><h1 id="mt"></h1><p id="ms"></p><div class="dt"><span id="md"></span><b id="mtm"></b></div></div>
+  <div id="leg"><span><b style="background:#22282B"></b>Tersedia</span><span><b style="background:var(--mint)"></b>Dipilih</span><span><b style="background:#6b6b6b"></b>Tidak Tersedia</span></div></div></div>
+ <div id="bar" class="chrome"><div><p id="bl">Pilih kursi</p><h2 id="bp">—</h2></div><button id="go">Lihat 360°</button></div>
+ <div id="ov"><div class="rb" id="bb">←</div><div id="pl"><i></i><span id="pt"></span></div><div class="rb" id="gy" style="right:0;font-size:14px">🧭</div></div>
+ <div id="hint">Geser untuk melihat sekeliling · 360°</div>
+ <div id="sh"></div>
+</div>
+<div id="lobby"><div class="lh"><small>📍 BEKASI, JAWA BARAT</small><h1>Mau nonton apa hari ini?</h1></div>
+ <div class="sec">Tanggal</div><div class="row" id="dts"></div>
+ <div class="sec">Sedang tayang</div><div class="row" id="mvs"></div>
+ <div class="sec">Bioskop di Bekasi</div><div id="cns"></div></div>
+</div>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script>
+const $=i=>document.getElementById(i),T=(f,m)=>setTimeout(f,m),rp=n=>'Rp '+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const MV=[["Avengers: Doomsday","Aksi · 2j 30m","SU 13","#8a2222,#14102a"],["Zootopia 2","Animasi · 1j 45m","SU","#1f6f8b,#2b1a4a"],["Dune: Part Three","Sci-fi · 2j 45m","R 13+","#b07a35,#241a10"],["Agak Laen 2","Komedi · 1j 55m","SU 13","#3a7a4a,#10201a"],["Siksa Kubur 2","Horor · 1j 50m","D 17+","#444,#0a0a0a"]];
+const CIN=[["Summarecon Mall Bekasi XXI","Bekasi Utara",55000,["12:10","14:45","17:20","19:55","22:30"]],["Mega Bekasi XXI","Bekasi Selatan",50000,["11:30","14:00","17:20","19:50","22:15"]],["Metropolitan Mall XXI","Bekasi Selatan",45000,["12:00","14:30","17:00","19:30","22:00"]],["Grand Metropolitan XXI","Bekasi Selatan",50000,["12:30","15:00","17:30","20:00"]],["Bekasi Cyber Park XXI","Bekasi Selatan",45000,["13:00","15:30","18:00","20:30"]],["Revo Town XXI","Bekasi Barat",40000,["12:20","14:50","17:15","19:45","22:10"]]];
+const DN=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const DT=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+let mi=0,di=0,ci=0,tm='',studio=1,sel=null,phase='lobby',vis=false;
+const price=c=>c[2]+([0,6].includes(DT[di].getDay())?10000:0);
+const RW="TSRQPONMLKJIHG",bl=i=>i<6?0:i<16?1:2;
+const X3=i=>(i+.5)*.6+bl(i)*.9-7.5,Zr=r=>4.8+r*.95,Fl=r=>r*.28,x2=i=>18+i*15+7.5+bl(i)*18,y2=r=>285+r*24,bad=(r,i)=>r==13&&i>=6&&i<16;
+function info(r,i){const d=Zr(r),o=X3(i),f=Math.round(2*Math.atan(7.2/d)*180/Math.PI),a=Math.abs(o).toFixed(1)+' m';
+ return{z:r<=3?"DEKAT LAYAR":r>=10?"PANDANGAN PENUH":(bl(i)==1?"SPOT TERBAIK":"SUDUT SAMPING"),d:d.toFixed(1)+' m',f:f+'°',o:a,ol:o<-.05?"kiri dari tengah":o>.05?"kanan dari tengah":"tengah"}}
+// lobby
+function lobby(){$('dts').innerHTML=DT.map((d,i)=>`<div class="ch${i==di?' on':''}" onclick="di=${i};lobby()"><small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${MN[d.getMonth()]}</small></div>`).join('');
+ $('mvs').innerHTML=MV.map((m,i)=>`<div class="mv${i==mi?' on':''}" onclick="mi=${i};lobby()" style="background:linear-gradient(160deg,${m[3]})"><span>${m[2]}</span><h3>${m[0]}</h3><p>${m[1]}</p></div>`).join('');
+ $('cns').innerHTML=CIN.map((c,i)=>`<div class="cc"><h4>${c[0]}</h4><p>📍 ${c[1]} · mulai ${rp(price(c))}</p><div class="tm">${c[3].map(t=>`<button onclick="openSeats(${i},'${t}')">${t}</button>`).join('')}</div></div>`).join('')}
+// seat screen
+function openSeats(i,t){ci=i;tm=t;studio=(i*2+mi)%5+1;sel=null;phase='map';const d=DT[di],c=CIN[i];
+ $('mt').textContent=MV[mi][0];$('ms').textContent=`Studio ${studio} • ${c[0].toUpperCase()}`;$('md').textContent=d.getDate()+' '+MN[d.getMonth()];$('mtm').textContent=t;
+ let h='';for(let r=0;r<14;r++){h+=`<div class="rl" style="left:5px;top:${y2(r)}px">${RW[r]}</div><div class="rl" style="left:392px;top:${y2(r)}px">${RW[r]}</div>`;
+  for(let i=0;i<22;i++)h+=`<div class="c${bad(r,i)?' u':''}" data-r="${r}" data-i="${i}" style="left:${x2(i)-7.5}px;top:${y2(r)-12}px"><i></i></div>`}
+ $('seats').innerHTML=h;$('seats').onclick=e=>{const c=e.target.closest('.c');if(c&&!c.classList.contains('u'))tap(+c.dataset.r,+c.dataset.i)};
+ upd();build();pose(0);vis=true;$('ss').style.display='block';$('lobby').style.display='none'}
+function closeSeats(){vis=false;phase='lobby';$('ss').style.display='none';$('lobby').style.display='block';lobby()}
+function tap(r,i){const was=sel&&sel[0]==r&&sel[1]==i;sel=was?null:[r,i];
+ document.querySelectorAll('#seats .s').forEach(e=>{e.classList.remove('s');e.firstChild.textContent=''});
+ if(sel){const e=document.querySelector(`#seats [data-r="${r}"][data-i="${i}"]`);e.classList.add('s');e.firstChild.textContent=25-i}
+ upd();build()}
+function upd(){$('bl').textContent=sel?`Baris ${RW[sel[0]]} · Kursi ${25-sel[1]}`:"Pilih kursi";$('bp').textContent=sel?rp(price(CIN[ci])):"—";$('go').classList.toggle('on',!!sel)}
+// 3D
+const R=new THREE.WebGLRenderer({canvas:$('cv'),antialias:false});R.setClearColor(0x0B0B0C);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,402/874,.1,90);
+const mat=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),fM=mat(0x1A1210),wM=mat(0x2A1E1A),dM=mat(0x140E0C);
+function slab(z0,z1,top,m){const h=top+.5,b=new THREE.Mesh(new THREE.BoxGeometry(17,h,z1-z0),m);b.position.set(0,top-h/2,(z0+z1)/2);sc.add(b)}
+slab(-.3,Zr(0)-.55,0,fM);for(let r=0;r<14;r++)slab(r?(Zr(r-1)+Zr(r))/2:Zr(0)-.55,r==13?20.4:(Zr(r)+Zr(r+1))/2,Fl(r),r%2?dM:fM);
+function wall(w,h,p,ry,rx,m){const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(...p);q.rotation.set(rx,ry,0);sc.add(q)}
+wall(21,10,[-8.5,5,10],Math.PI/2,0,wM);wall(21,10,[8.5,5,10],-Math.PI/2,0,wM);wall(17,10,[0,5,20.4],Math.PI,0,wM);wall(17,10,[0,5,-.3],0,0,dM);wall(17,21,[0,10,10],0,Math.PI/2,wM);
+const fc=document.createElement('canvas');fc.width=1536;fc.height=643;(()=>{const g=fc.getContext('2d');let q=g.createLinearGradient(0,0,0,360);q.addColorStop(0,'#EADFC9');q.addColorStop(1,'#D6BE98');g.fillStyle=q;g.fillRect(0,0,1536,643);
+ q=g.createRadialGradient(1050,250,0,1050,250,420);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,1536,643);
+ const rg=(l,x)=>300+l*70+Math.sin(x/(210+l*40)+l*1.7)*(32+l*8)+Math.sin(x/90+l)*7;
+ ['#DCC6A0','#CDB088','#BB9A70','#A58360','#8A6A48'].forEach((c,l)=>{g.beginPath();g.moveTo(0,643);for(let x=0;x<=1536;x+=8)g.lineTo(x,rg(l,x));g.lineTo(1536,643);g.fillStyle=c;g.fill();
+  if(l==1){const y=rg(1,640);g.fillStyle='#1C1612';g.beginPath();g.moveTo(631,y+2);g.lineTo(649,y+2);g.lineTo(643,y-34);g.lineTo(637,y-34);g.fill();g.beginPath();g.arc(640,y-40,5,0,7);g.fill()}})})();
+const SCY=3.8,bk=new THREE.Mesh(new THREE.PlaneGeometry(15,6.4),new THREE.MeshBasicMaterial({color:0}));bk.position.set(0,SCY,-.02);sc.add(bk);
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(14.4,6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(fc)}));scr.position.set(0,SCY,0);sc.add(scr);
+sc.add(new THREE.AmbientLight(0x3a2d2a,3));const pl=new THREE.PointLight(0xF2D9B8,1.4,26,1);pl.position.set(0,3.5,2);sc.add(pl);
+const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(0,10,0);sc.add(dl);
+const sM=mat(0x7F161B),rM=mat(0x8B1A1F),gM=mat(0x6FD08C,0x1F4D2F),aM=mat(0x1F1512),wdM=mat(0x3A2418);
+let grp=new THREE.Group();sc.add(grp);const dm=new THREE.Object3D();
+function inst(geo,m,L){if(!L.length)return;const im=new THREE.InstancedMesh(geo,m,L.length);L.forEach((p,i)=>{dm.position.set(p[0],p[1],p[2]);dm.rotation.set(p[3]||0,0,0);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});grp.add(im)}
+function build(){sc.remove(grp);grp=new THREE.Group();sc.add(grp);const P={c:[],b:[],a:[],w:[],sc:[],sb:[]};
+ for(let r=0;r<14;r++){const f=Fl(r),z=Zr(r),rc=r>=12;
+  for(let i=0;i<22;i++){const x=X3(i),s=sel&&sel[0]==r&&sel[1]==i;(s?P.sc:P.c).push([x,f+.42,z]);(s?P.sb:P.b).push([x,f+.9,z+.23,.12]);
+   const arm=rc?P.w:P.a;arm.push([x+.3,f+.64,z]);if(i==0||i==6||i==16)arm.push([x-.3,f+.64,z])}}
+ inst(new THREE.BoxGeometry(.5,.2,.5),sM,P.c);inst(new THREE.BoxGeometry(.5,.85,.14),sM,P.b);inst(new THREE.BoxGeometry(.5,.2,.5),gM,P.sc);inst(new THREE.BoxGeometry(.5,.85,.14),gM,P.sb);
+ inst(new THREE.BoxGeometry(.07,.07,.5),aM,P.a);inst(new THREE.BoxGeometry(.07,.07,.5),wdM,P.w)}
+// flight + 360 look
+const P0=new THREE.Vector3(0,27,9.6),Q0=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0));
+let P1,C1,C2,Q1,Y1,K1,yaw=0,pit=0,vy=0,vp=0,gyro=false,goff=null,dq=new THREE.Quaternion();
+function target(){const[r,i]=sel||[3,10];P1=new THREE.Vector3(X3(i),Fl(r)+1.1,Zr(r)+.1);
+ const d=new THREE.Vector3(0,SCY,0).sub(P1);Y1=Math.atan2(-d.x,-d.z);K1=Math.atan2(d.y,Math.hypot(d.x,d.z))-.2;
+ Q1=new THREE.Quaternion().setFromEuler(new THREE.Euler(K1,Y1,0,'YXZ'));C1=new THREE.Vector3(P1.x*.2,16,9.6+(P1.z-9.6)*.1);C2=new THREE.Vector3(P1.x,P1.y+3.5,P1.z+3)}
+function pose(t){if(!P1)target();t=Math.max(0,Math.min(1,t));const e=t*t*t*(t*(6*t-15)+10),v=1-e;
+ cam.position.set(0,0,0).addScaledVector(P0,v*v*v).addScaledVector(C1,3*v*v*e).addScaledVector(C2,3*v*e*e).addScaledVector(P1,e*e*e);cam.quaternion.copy(Q0).slerp(Q1,e)}
+function fly(a,b,ms,done,keep){if(!keep)target();const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);pose(a+(b-a)*k);if(k<1)requestAnimationFrame(f);else done&&done()})()}
+function look(){cam.quaternion.setFromEuler(new THREE.Euler(pit,yaw,0,'YXZ'))}
+let dr=false,lx=0,ly=0;const cv=$('cv');
+cv.addEventListener('pointerdown',e=>{if(phase=='hall'){dr=true;lx=e.clientX;ly=e.clientY;vy=vp=0;cv.setPointerCapture(e.pointerId);$('hint').style.opacity=0}});
+cv.addEventListener('pointermove',e=>{if(!dr||gyro)return;vy=(e.clientX-lx)*.005;vp=(e.clientY-ly)*.005;lx=e.clientX;ly=e.clientY;yaw+=vy;pit=Math.max(-1.45,Math.min(1.45,pit+vp));look()});
+cv.addEventListener('pointerup',()=>dr=false);cv.addEventListener('pointercancel',()=>dr=false);
+$('gy').onclick=async()=>{if(gyro){gyro=false;$('gy').style.background='';pit=Math.max(-1.45,Math.min(1.45,new THREE.Euler().setFromQuaternion(cam.quaternion,'YXZ').x));yaw=new THREE.Euler().setFromQuaternion(cam.quaternion,'YXZ').y;return}
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&(await DeviceOrientationEvent.requestPermission())!='granted')return}catch(e){return}
+ goff=null;gyro=true;$('gy').style.background='#7CDBA1aa'};
+const eu=new THREE.Euler(),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),zz=new THREE.Vector3(0,0,1),q0=new THREE.Quaternion();
+addEventListener('deviceorientation',e=>{if(!gyro||phase!='hall'||e.alpha==null)return;const d=Math.PI/180,a=e.alpha*d,o=(screen.orientation?screen.orientation.angle:0)*d;
+ if(goff===null)goff=Y1-a;eu.set(e.beta*d,a,-e.gamma*d,'YXZ');dq.setFromEuler(eu);dq.multiply(q1);dq.multiply(q0.setFromAxisAngle(zz,-o));
+ cam.quaternion.setFromAxisAngle(new THREE.Vector3(0,1,0),goff).multiply(dq)});
+(function loop(){if(vis){if(phase=='hall'&&!dr&&!gyro&&(Math.abs(vy)>1e-4||Math.abs(vp)>1e-4)){yaw+=vy;pit=Math.max(-1.45,Math.min(1.45,pit+vp));vy*=.93;vp*=.93;look()}R.render(sc,cam)}requestAnimationFrame(loop)})();
+// flow
+$('go').onclick=()=>{if(!sel||phase!='map')return;phase='fly';$('map').classList.add('tilt');$('ch').classList.add('fade');$('bar').classList.add('fade');$('cv').classList.add('on');
+ T(()=>fly(0,1,1000,()=>{phase='hall';yaw=Y1;pit=K1;look();const[r,i]=sel,f=info(r,i),pr=rp(price(CIN[ci])),n=25-i;
+  $('pt').textContent=`Pandangan dari ${RW[r]}${n}`;
+  $('sh').className='';$('sh').innerHTML=`<div class="gr" id="gr"></div><div class="ey">${f.z}</div><h1>Baris ${RW[r]}, Kursi ${n}</h1><p>${CIN[ci][0]} · Studio ${studio} · ${tm}</p><div class="st"><div><b>${f.d}</b><span>ke layar</span></div><div><b>${f.f}</b><span>sudut pandang</span></div><div><b>${f.o}</b><span>${f.ol}</span></div></div><div class="bt"><button id="chg">Ganti kursi</button><button id="bkn">Pesan · ${pr}</button></div>`;
+  $('gr').onclick=()=>$('sh').classList.toggle('min');$('chg').onclick=back;
+  $('bkn').onclick=function(){this.textContent='Berhasil dipesan ✓';navigator.vibrate&&navigator.vibrate(15);T(()=>this.textContent='Pesan · '+pr,1600)};
+  $('ov').classList.add('on');$('hint').style.opacity=1;T(()=>$('hint').style.opacity=0,4000);requestAnimationFrame(()=>$('sh').classList.add('on'))}),450)};
+function back(){if(phase!='hall')return;phase='fly';gyro=false;$('gy').style.background='';$('sh').classList.remove('on');$('ov').classList.remove('on');$('hint').style.opacity=0;
+ T(()=>{Q1.copy(cam.quaternion);fly(1,0,900,()=>{phase='map';$('cv').classList.remove('on');$('map').classList.remove('tilt');$('ch').classList.remove('fade');$('bar').classList.remove('fade')},true)},250)}
+$('bb').onclick=back;
+window.onBack=()=>{if(phase=='hall'){back();return true}if(phase=='map'){closeSeats();return true}return false};
+function fit(){const s=Math.min(innerWidth/402,innerHeight/874);$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`;R.setPixelRatio(Math.min(2,devicePixelRatio*s));R.setSize(402,874,false)}
+addEventListener('resize',fit);fit();lobby();
+</script></body></html>

@@ -1,0 +1,5 @@
+build/
+.gradle/
+local.properties
+dist/
+app/src/main/assets/three.min.js
